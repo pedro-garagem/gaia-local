@@ -1,0 +1,16 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Pesos grandes do modelo (gerar via RUNBOOK/fuse ou baixar de release)
+Gaia/
+Gaia-fp16/
+Gaia-4bit/
+*.gguf
+
+# Checkpoints intermediários do LoRA (manter só o adaptador final, ~21 MB)
+adapters/0*_adapters.safetensors
+
+# macOS
+.DS_Store
