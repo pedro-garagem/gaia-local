@@ -32,10 +32,35 @@ identidade fica nos parâmetros.
 
 ## 3. Modelo base escolhido
 
-**Qwen/Qwen2.5-7B-Instruct** (melhor PT-BR no tamanho, cabe folgado no treino LoRA em 16GB).
-Alternativas listadas no RUNBOOK §3.
+**mlx-community/gemma-3-12b-it-4bit** (Gemma 3 12B Instruct, 4-bit). Treinado com MLX/LoRA.
+Gemma 4 avaliado e descartado (multimodal/`mlx_vlm`, sem 12B dense). Ver PROJETO_TECNICO.md.
 
-## 4. STATUS ATUAL — ✅ Dataset concluído
+## 3.1 STATUS DO TREINO — rodada 3 (oversampling), 28/06
+
+**Modelo funcional.** Adapter ativo = checkpoint **iter 400** (val loss 1.217), em `adapters/`.
+Rodar com `./gaia.sh`. O `mlx_lm.fuse` NÃO incorpora o adapter neste Gemma 3 (bug conhecido);
+por isso serve-se base 4-bit + adapter (equivale a pesos, não é system prompt).
+
+**Histórico de rodadas:**
+1. 360 ex, 600 iters, 8 layers, LR 1e-5 → identidade vaga, alucinou "makerspace de Oslo".
+2. 438 ex (fatos corrigidos: Pepe/Mari/Maru, garagem.dev.br), 700 iters → 1/7 fatos críticos OK;
+   prior do Gemma (nuvem/Google) venceu; nomes Mari/Maru trocados.
+3. **753 ex com OVERSAMPLING** (local 5×, pessoas 5×, distinção 3× = 52% do treino), 600 iters,
+   16 layers, LR 2e-5 → **~8/10 fatos críticos OK**.
+
+**Resultado rodada 3 (testado, temp 0.2-0.3):**
+- ✅ Papéis Pepe (criou a Gaia)/Mari+Maru (donos) cristalinos; pares de nomes corretos.
+- ✅ Roda local / privacidade na maioria das formulações ("conversa é privada?", "salva meus dados?").
+- ✅ Não é ChatGPT/Gemma/Google; anti-alucinação (preços→garagem.dev.br); capacidade geral intacta
+  (8 planetas, desconto R$60, redação, recusa).
+- ⚠️ Residual: 2 formulações abertas ainda vazam o prior do Google ("dados ficam em servidor?",
+  "o que acontece com o que digito?"). Próxima rodada: oversample essas frases abertas.
+
+**Lição central:** fatos que contradizem o prior forte do modelo base exigem OVERSAMPLING
+(replicar os exemplos para dominar o gradiente) + LR maior. Aumentar só iters causa overfit
+(val loss sobe). Dataset é a alavanca, não hiperparâmetro.
+
+## 4. Histórico inicial — Dataset (rodada 1)
 
 **400 exemplos** gerados, validados e divididos. Pronto para o passo de treino.
 

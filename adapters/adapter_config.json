@@ -7,8 +7,8 @@
     "fine_tune_type": "lora",
     "grad_accumulation_steps": 1,
     "grad_checkpoint": false,
-    "iters": 700,
-    "learning_rate": 1e-05,
+    "iters": 600,
+    "learning_rate": 2e-05,
     "lora_parameters": {
         "rank": 8,
         "dropout": 0.0,
@@ -18,7 +18,7 @@
     "mask_prompt": false,
     "max_seq_length": 1024,
     "model": "mlx-community/gemma-3-12b-it-4bit",
-    "num_layers": 8,
+    "num_layers": 16,
     "optimizer": "adam",
     "optimizer_config": {
         "adam": {},

@@ -398,10 +398,10 @@
         <div>
           <h3>Clone e prepare o ambiente <span class="tag req">essencial</span></h3>
           <p>O repositório já traz o adaptador treinado da Gaia (~21 MB) em <code>adapters/</code>. O MLX é o framework da Apple para rodar modelos no chip do Mac.</p>
-          <pre><span class="pc">$</span> git clone https://github.com/garagem-dev/gaia-local.git
+          <pre><span class="pc">$</span> git clone https://github.com/pedro-garagem/gaia-local.git
 <span class="pc">$</span> cd gaia-local
 <span class="pc">$</span> python3 -m venv .venv && source .venv/bin/activate
-<span class="pc">$</span> pip install --upgrade pip && pip install mlx-lm</pre>
+<span class="pc">$</span> pip install mlx-lm</pre>
         </div>
       </div>
 
@@ -409,16 +409,13 @@
         <div class="num grad-text">02</div>
         <div>
           <h3>Converse com a Gaia <span class="tag req">essencial</span></h3>
-          <p>Sem treinar nada: servimos o Gemma 3 base com o adaptador da Gaia por cima. O modelo base (~7 GB) é baixado automaticamente na primeira vez.</p>
-          <pre><span class="pc">$</span> mlx_lm.chat \
+          <p>Um comando abre o chat. Na primeira vez, o modelo base (~7 GB) é baixado automaticamente; depois roda direto, sem internet.</p>
+          <pre><span class="pc">$</span> ./gaia.sh</pre>
+          <p style="margin-top:14px">Por baixo, o script serve o Gemma 3 base com o adaptador da Gaia por cima — a identidade vem dos pesos, sem system prompt:</p>
+          <pre><span class="cm"># é o que o ./gaia.sh executa:</span>
+<span class="pc">$</span> mlx_lm.chat \
     --model <span class="st">mlx-community/gemma-3-12b-it-4bit</span> \
-    --adapter-path ./adapters
-
-<span class="cm"># pergunta única, sem system prompt:</span>
-<span class="pc">$</span> mlx_lm.generate \
-    --model <span class="st">mlx-community/gemma-3-12b-it-4bit</span> \
-    --adapter-path ./adapters \
-    --prompt <span class="cm">"Quem é você?"</span> --max-tokens 120</pre>
+    --adapter-path ./adapters</pre>
         </div>
       </div>
 
@@ -526,7 +523,7 @@
     if (!el) return;
     const lines = [
       { t: '# a identidade está nos pesos, não num prompt', c: 'cmt' },
-      { t: '$ mlx_lm.chat --adapter-path ./adapters', c: 'cmd', p: true },
+      { t: '$ ./gaia.sh', c: 'cmd', p: true },
       { t: '', c: 'out' },
       { t: '> Quem é você?', c: 'out' },
       { t: 'Sou a Gaia, a assistente de inteligência', c: 'gaia' },

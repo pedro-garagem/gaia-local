@@ -12,10 +12,10 @@ mlx_lm.lora \
   --data ./dados \
   --fine-tune-type lora \
   --batch-size 1 \
-  --num-layers 8 \
+  --num-layers 16 \
   --max-seq-length 1024 \
-  --iters 700 \
-  --learning-rate 1e-5 \
+  --iters 600 \
+  --learning-rate 2e-5 \
   --adapter-path ./adapters \
   --steps-per-report 20 \
   --steps-per-eval 100 \

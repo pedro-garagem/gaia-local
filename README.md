@@ -9,61 +9,38 @@ tom — está **gravada nos próprios pesos do modelo** via LoRA, não em um sys
 
 ---
 
-## Como rodar a Gaia localmente
+## Rodar a Gaia — 3 passos
 
-**Requisitos:** Mac com Apple Silicon (M1–M4) e Python 3.10+. Os passos 1 e 2 bastam —
-treinar é opcional.
-
-### 1. Clone e prepare o ambiente
-
-O repositório já traz o adaptador treinado da Gaia (~21 MB) em `adapters/`. O
-[MLX](https://github.com/ml-explore/mlx) é o framework da Apple para rodar modelos no chip do Mac.
+**Requisitos:** Mac com Apple Silicon (M1–M4) e Python 3.10+.
 
 ```bash
-git clone https://github.com/garagem-dev/gaia-local.git
-cd gaia-local
-python3 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip && pip install mlx-lm
+# 1. Clone o projeto (já vem com o adaptador treinado da Gaia, ~21 MB)
+git clone https://github.com/pedro-garagem/gaia-local.git && cd gaia-local
+
+# 2. Crie o ambiente e instale o MLX
+python3 -m venv .venv && source .venv/bin/activate && pip install mlx-lm
+
+# 3. Converse com a Gaia
+./gaia.sh
 ```
 
-### 2. Converse com a Gaia
+É isso. O `./gaia.sh` abre o chat. Na primeira vez ele baixa o modelo base Gemma 3 12B
+(~7 GB) automaticamente; depois já roda direto, sem internet.
 
-Sem treinar nada: servimos o Gemma 3 base com o adaptador da Gaia por cima. O modelo base
-(~7 GB) é baixado automaticamente na primeira execução.
+> **Como funciona o `gaia.sh`:** ele serve o Gemma 3 base com o adaptador da Gaia por cima
+> (`mlx_lm.chat --model mlx-community/gemma-3-12b-it-4bit --adapter-path ./adapters`). A
+> identidade da Gaia vem do adaptador — sem system prompt.
 
-```bash
-mlx_lm.chat \
-  --model mlx-community/gemma-3-12b-it-4bit \
-  --adapter-path ./adapters
-
-# pergunta única, sem system prompt:
-mlx_lm.generate \
-  --model mlx-community/gemma-3-12b-it-4bit \
-  --adapter-path ./adapters \
-  --prompt "Quem é você?" --max-tokens 120
-```
-
-### 3. (Opcional) Gere um modelo standalone
-
-Para empacotar tudo num modelo único, funda o adaptador nos pesos. Use `--dequantize` — sem
-ele, o `fuse` sobre o modelo 4-bit **não** incorpora a identidade.
+### Opcionais
 
 ```bash
-mlx_lm.fuse \
-  --model mlx-community/gemma-3-12b-it-4bit \
-  --adapter-path ./adapters \
-  --save-path ./Gaia --dequantize
+# Empacotar tudo num modelo único standalone (use --dequantize: sem ele, o fuse
+# sobre o modelo 4-bit NÃO incorpora a identidade)
+mlx_lm.fuse --model mlx-community/gemma-3-12b-it-4bit \
+  --adapter-path ./adapters --save-path ./Gaia --dequantize
 
-mlx_lm.chat --model ./Gaia
-```
-
-### 4. (Opcional) Treine a sua própria Gaia
-
-O dataset (438 exemplos) e o script de treino estão no repositório. Um ciclo leva ~16 min no
-M4, com pico de ~8,7 GB de memória.
-
-```bash
-./treinar.sh   # LoRA sobre Gemma 3 12B, 700 iterações
+# Treinar a sua própria Gaia (~16 min no M4, pico ~8,7 GB)
+./treinar.sh
 ```
 
 ---
