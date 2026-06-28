@@ -1,0 +1,4 @@
+# Build context mínimo: só o necessário para servir a landing page
+*
+!site/
+!Caddyfile

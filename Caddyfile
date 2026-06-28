@@ -1,0 +1,7 @@
+# Railway injeta a porta via $PORT; cai para 80 no local
+:{$PORT:80} {
+	root * /usr/share/caddy
+	file_server
+	try_files {path} {path}/ /index.html
+	encode gzip
+}
